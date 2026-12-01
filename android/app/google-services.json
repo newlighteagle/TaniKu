@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "92129685257",
+    "project_id": "taniku-c98c5",
+    "storage_bucket": "taniku-c98c5.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:92129685257:android:d33bb505a6d935e7f2edd8",
+        "android_client_info": {
+          "package_name": "com.sofyansalim.tani_app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCfia92V2966af6nwtHSQBYNJxJ8E3Db6E"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
