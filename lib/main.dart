@@ -1,6 +1,7 @@
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 
+import 'core/theme/app_theme.dart';
 import 'firebase_options.dart';
 
 Future<void> main() async {
@@ -14,10 +15,14 @@ class TaniApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const MaterialApp(
+    return MaterialApp(
       title: 'TaniKu',
       debugShowCheckedModeBanner: false,
-      home: Scaffold(body: Center(child: Text('TaniKu'))),
+      theme: AppTheme.lightTheme,
+      home: Scaffold(
+        appBar: AppBar(title: const Text('TaniKu')),
+        body: Center(child: Text('TaniKu')),
+      ),
     );
   }
 }
