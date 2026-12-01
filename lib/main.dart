@@ -9,10 +9,10 @@ class TaniApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
+    return const MaterialApp(
       title: 'TaniKu',
       debugShowCheckedModeBanner: false,
-      home: Scaffold(body: const Center(child: Text('TaniKu'))),
+      home: Scaffold(body: Center(child: Text('TaniKu'))),
     );
   }
 }
