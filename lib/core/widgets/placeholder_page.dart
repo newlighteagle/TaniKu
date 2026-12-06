@@ -5,9 +5,11 @@ class PlaceholderPage extends StatelessWidget {
   const PlaceholderPage({
     super.key,
     required this.title,
+    this.message = 'Segera hadir.',
     this.links = const {},
   });
   final String title;
+  final String message;
   final Map<String, String> links;
 
   @override
@@ -18,7 +20,7 @@ class PlaceholderPage extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text('Halaman $title (sementara)'),
+            Text(message, textAlign: TextAlign.center),
             const SizedBox(height: 16),
             for (final link in links.entries)
               TextButton(

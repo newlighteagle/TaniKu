@@ -2,6 +2,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../features/auth/presentation/pages/login_page.dart';
 import '../../features/auth/presentation/pages/register_page.dart';
+import '../../features/home/presentation/pages/home_page.dart';
 import '../../features/onboarding/presentation/pages/onboarding_page.dart';
 import '../../features/splash/presentation/pages/splash_page.dart';
 import '../widgets/main_shell.dart';
@@ -29,8 +30,7 @@ final GoRouter appRouter = GoRouter(
           routes: [
             GoRoute(
               path: '/home',
-              builder: (context, state) =>
-                  const PlaceholderPage(title: 'Beranda'),
+              builder: (context, state) => const HomePage(),
             ),
           ],
         ),
@@ -38,8 +38,10 @@ final GoRouter appRouter = GoRouter(
           routes: [
             GoRoute(
               path: '/discussion',
-              builder: (context, state) =>
-                  const PlaceholderPage(title: 'Diskusi'),
+              builder: (context, state) => const PlaceholderPage(
+                title: 'Diskusi',
+                message: 'Forum tanya agronomis segera hadir.',
+              ),
             ),
           ],
         ),
@@ -59,6 +61,7 @@ final GoRouter appRouter = GoRouter(
   ],
   errorBuilder: (context, state) => const PlaceholderPage(
     title: 'Tidak ditemukan',
+    message: 'Halaman tidak ditemukan.',
     links: {'Splash': '/splash'},
   ),
 );
