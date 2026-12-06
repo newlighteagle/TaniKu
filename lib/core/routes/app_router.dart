@@ -5,6 +5,7 @@ import '../../features/auth/presentation/pages/register_page.dart';
 import '../../features/home/presentation/pages/home_page.dart';
 import '../../features/onboarding/presentation/pages/onboarding_page.dart';
 import '../../features/splash/presentation/pages/splash_page.dart';
+import '../../features/weather/presentation/pages/weather_page.dart';
 import '../widgets/main_shell.dart';
 import '../widgets/placeholder_page.dart';
 
@@ -31,6 +32,12 @@ final GoRouter appRouter = GoRouter(
             GoRoute(
               path: '/home',
               builder: (context, state) => const HomePage(),
+              routes: [
+                GoRoute(
+                  path: 'weather',
+                  builder: (context, state) => const WeatherPage(),
+                ),
+              ],
             ),
           ],
         ),
