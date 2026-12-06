@@ -1,18 +1,13 @@
 import 'package:go_router/go_router.dart';
 
+import '../../features/splash/presentation/pages/splash_page.dart';
 import '../widgets/main_shell.dart';
 import '../widgets/placeholder_page.dart';
 
 final GoRouter appRouter = GoRouter(
   initialLocation: '/splash',
   routes: [
-    GoRoute(
-      path: '/splash',
-      builder: (context, state) => const PlaceholderPage(
-        title: 'Splash',
-        links: {'Onboarding': '/onboarding'},
-      ),
-    ),
+    GoRoute(path: '/splash', builder: (context, state) => const SplashPage()),
 
     GoRoute(
       path: '/onboarding',
