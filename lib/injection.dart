@@ -1,4 +1,5 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:dio/dio.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:get_it/get_it.dart';
 
@@ -10,6 +11,11 @@ import 'features/auth/domain/usecases/login_user.dart';
 import 'features/auth/domain/usecases/logout_user.dart';
 import 'features/auth/domain/usecases/register_user.dart';
 import 'features/auth/presentation/bloc/auth_bloc.dart';
+import 'features/weather/data/datasources/weather_remote_data_source.dart';
+import 'features/weather/data/repositories/weather_repository_impl.dart';
+import 'features/weather/domain/repositories/weather_repository.dart';
+import 'features/weather/domain/usecases/get_forecast.dart';
+import 'features/weather/presentation/bloc/weather_bloc.dart';
 
 final sl = GetIt.instance;
 
@@ -32,4 +38,15 @@ void initDepedencies() {
       getCurrentUser: sl(),
     ),
   );
+
+  // Cuaca
+  sl.registerLazySingleton(
+    () => Dio(BaseOptions(baseUrl: 'https://api.open-meteo.com/v1')),
+  );
+  sl.registerLazySingleton(() => WeatherRemoteDataSource(sl()));
+  sl.registerLazySingleton<WeatherRepository>(
+    () => WeatherRepositoryImpl(sl()),
+  );
+  sl.registerLazySingleton(() => GetForecast(sl()));
+  sl.registerFactory(() => WeatherBloc(sl()));
 }
