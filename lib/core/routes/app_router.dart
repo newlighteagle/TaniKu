@@ -1,7 +1,6 @@
-import '../widgets/main_shell.dart';
-
 import 'package:go_router/go_router.dart';
 
+import '../widgets/main_shell.dart';
 import '../widgets/placeholder_page.dart';
 
 final GoRouter appRouter = GoRouter(
