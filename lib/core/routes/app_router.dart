@@ -1,5 +1,7 @@
 import 'package:go_router/go_router.dart';
 
+import '../../features/auth/presentation/pages/login_page.dart';
+import '../../features/auth/presentation/pages/register_page.dart';
 import '../../features/onboarding/presentation/pages/onboarding_page.dart';
 import '../../features/splash/presentation/pages/splash_page.dart';
 import '../widgets/main_shell.dart';
@@ -15,19 +17,10 @@ final GoRouter appRouter = GoRouter(
       builder: (context, state) => const OnboardingPage(),
     ),
 
-    GoRoute(
-      path: '/login',
-      builder: (context, state) => const PlaceholderPage(
-        title: 'Login',
-        links: {'Register': '/register', 'Beranda': '/home'},
-      ),
-    ),
+    GoRoute(path: '/login', builder: (context, state) => const LoginPage()),
     GoRoute(
       path: '/register',
-      builder: (context, state) => const PlaceholderPage(
-        title: 'Register',
-        links: {'Login': '/login', 'Beranda': '/home'},
-      ),
+      builder: (context, state) => const RegisterPage(),
     ),
     StatefulShellRoute.indexedStack(
       builder: (context, state, shell) => MainShell(shell: shell),
