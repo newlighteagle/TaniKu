@@ -2,6 +2,9 @@ import 'package:go_router/go_router.dart';
 
 import '../../features/auth/presentation/pages/login_page.dart';
 import '../../features/auth/presentation/pages/register_page.dart';
+import '../../features/discussion/domain/entities/question.dart';
+import '../../features/discussion/presentation/pages/discussion_page.dart';
+import '../../features/discussion/presentation/pages/question_detail_page.dart';
 import '../../features/home/presentation/pages/home_page.dart';
 import '../../features/onboarding/presentation/pages/onboarding_page.dart';
 import '../../features/profile/presentation/pages/profile_page.dart';
@@ -60,10 +63,14 @@ final GoRouter appRouter = GoRouter(
           routes: [
             GoRoute(
               path: '/discussion',
-              builder: (context, state) => const PlaceholderPage(
-                title: 'Diskusi',
-                message: 'Forum tanya agronomis segera hadir.',
-              ),
+              builder: (context, state) => const DiscussionPage(),
+              routes: [
+                GoRoute(
+                  path: 'detail',
+                  builder: (context, state) =>
+                      QuestionDetailPage(question: state.extra as Question?),
+                ),
+              ],
             ),
           ],
         ),

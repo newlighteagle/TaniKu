@@ -11,6 +11,15 @@ import 'features/auth/domain/usecases/login_user.dart';
 import 'features/auth/domain/usecases/logout_user.dart';
 import 'features/auth/domain/usecases/register_user.dart';
 import 'features/auth/presentation/bloc/auth_bloc.dart';
+import 'features/discussion/data/datasources/discussion_remote_data_source.dart';
+import 'features/discussion/data/repositories/discussion_repository_impl.dart';
+import 'features/discussion/domain/repositories/discussion_repository.dart';
+import 'features/discussion/domain/usecases/add_answer.dart';
+import 'features/discussion/domain/usecases/ask_question.dart';
+import 'features/discussion/domain/usecases/watch_answers.dart';
+import 'features/discussion/domain/usecases/watch_questions.dart';
+import 'features/discussion/presentation/bloc/answers_bloc.dart';
+import 'features/discussion/presentation/bloc/questions_bloc.dart';
 import 'features/tips/data/datasources/tip_remote_data_source.dart';
 import 'features/tips/data/repositories/tip_repository_impl.dart';
 import 'features/tips/domain/repositories/tip_repository.dart';
@@ -60,4 +69,18 @@ void initDepedencies() {
   sl.registerLazySingleton<TipRepository>(() => TipRepositoryImpl(sl()));
   sl.registerLazySingleton(() => GetTips(sl()));
   sl.registerFactory(() => TipsBloc(sl()));
+
+  // Diskusi
+  sl.registerLazySingleton(() => DiscussionRemoteDataSource(sl()));
+  sl.registerLazySingleton<DiscussionRepository>(
+    () => DiscussionRepositoryImpl(sl()),
+  );
+  sl.registerLazySingleton(() => WatchQuestions(sl()));
+  sl.registerLazySingleton(() => AskQuestion(sl()));
+  sl.registerLazySingleton(() => WatchAnswers(sl()));
+  sl.registerLazySingleton(() => AddAnswer(sl()));
+  sl.registerFactory(
+    () => QuestionsBloc(watchQuestions: sl(), askQuestion: sl()),
+  );
+  sl.registerFactory(() => AnswersBloc(watchAnswers: sl(), addAnswer: sl()));
 }
