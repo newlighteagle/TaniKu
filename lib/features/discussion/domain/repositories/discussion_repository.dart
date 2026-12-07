@@ -7,11 +7,26 @@ abstract class DiscussionRepository {
 
   Future<void> askQuestion({required AppUser author, required String text});
 
+  Future<void> editQuestion({required String questionId, required String text});
+
+  Future<void> deleteQuestion(String questionId);
+
   Stream<List<Answer>> watchAnswers(String questionId);
 
   Future<void> addAnswer({
     required String questionId,
     required AppUser author,
     required String text,
+  });
+
+  Future<void> editAnswer({
+    required String questionId,
+    required String answerId,
+    required String text,
+  });
+
+  Future<void> deleteAnswer({
+    required String questionId,
+    required String answerId,
   });
 }

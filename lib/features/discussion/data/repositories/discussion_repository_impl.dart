@@ -17,15 +17,25 @@ class DiscussionRepositoryImpl implements DiscussionRepository {
   }
 
   @override
-  Future<void> askQuestion({
-    required AppUser author,
+  Future<void> askQuestion({required AppUser author, required String text}) {
+    return _guard(
+      () => remoteDataSource.askQuestion(author: author, text: text),
+    );
+  }
+
+  @override
+  Future<void> editQuestion({
+    required String questionId,
     required String text,
-  }) async {
-    try {
-      await remoteDataSource.askQuestion(author: author, text: text);
-    } catch (e) {
-      _rethrow(e);
-    }
+  }) {
+    return _guard(
+      () => remoteDataSource.editQuestion(questionId: questionId, text: text),
+    );
+  }
+
+  @override
+  Future<void> deleteQuestion(String questionId) {
+    return _guard(() => remoteDataSource.deleteQuestion(questionId));
   }
 
   @override
@@ -38,13 +48,47 @@ class DiscussionRepositoryImpl implements DiscussionRepository {
     required String questionId,
     required AppUser author,
     required String text,
-  }) async {
-    try {
-      await remoteDataSource.addAnswer(
+  }) {
+    return _guard(
+      () => remoteDataSource.addAnswer(
         questionId: questionId,
         author: author,
         text: text,
-      );
+      ),
+    );
+  }
+
+  @override
+  Future<void> editAnswer({
+    required String questionId,
+    required String answerId,
+    required String text,
+  }) {
+    return _guard(
+      () => remoteDataSource.editAnswer(
+        questionId: questionId,
+        answerId: answerId,
+        text: text,
+      ),
+    );
+  }
+
+  @override
+  Future<void> deleteAnswer({
+    required String questionId,
+    required String answerId,
+  }) {
+    return _guard(
+      () => remoteDataSource.deleteAnswer(
+        questionId: questionId,
+        answerId: answerId,
+      ),
+    );
+  }
+
+  Future<void> _guard(Future<void> Function() action) async {
+    try {
+      await action();
     } catch (e) {
       _rethrow(e);
     }

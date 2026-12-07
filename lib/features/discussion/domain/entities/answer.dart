@@ -6,6 +6,8 @@ class Answer {
     required this.authorName,
     required this.authorRole,
     required this.createdAt,
+    this.isEdited = false,
+    this.isDeleted = false,
   });
 
   final String id;
@@ -14,6 +16,8 @@ class Answer {
   final String authorName;
   final String authorRole;
   final DateTime createdAt;
+  final bool isEdited;
+  final bool isDeleted;
 
   bool get isFromAgronomist => authorRole == 'agronomis';
 }

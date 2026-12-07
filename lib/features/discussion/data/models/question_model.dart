@@ -10,6 +10,8 @@ class QuestionModel extends Question {
     required super.authorName,
     required super.authorRole,
     required super.createdAt,
+    super.isEdited,
+    super.isDeleted,
   });
 
   factory QuestionModel.fromMap(String id, Map<String, dynamic> map) {
@@ -20,6 +22,8 @@ class QuestionModel extends Question {
       authorName: map['authorName'] as String,
       authorRole: map['authorRole'] as String,
       createdAt: (map['createdAt'] as Timestamp?)?.toDate() ?? DateTime.now(),
+      isEdited: map['editedAt'] != null,
+      isDeleted: map['deleted'] as bool? ?? false,
     );
   }
 }

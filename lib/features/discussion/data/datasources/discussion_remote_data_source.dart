@@ -30,6 +30,17 @@ class DiscussionRemoteDataSource {
     return _questions.add(_post(author, text));
   }
 
+  Future<void> editQuestion({
+    required String questionId,
+    required String text,
+  }) {
+    return _questions.doc(questionId).update(_edit(text));
+  }
+
+  Future<void> deleteQuestion(String questionId) {
+    return _questions.doc(questionId).update({'deleted': true});
+  }
+
   Stream<List<AnswerModel>> watchAnswers(String questionId) {
     return _answers(questionId)
         .orderBy('createdAt')
@@ -49,6 +60,21 @@ class DiscussionRemoteDataSource {
     return _answers(questionId).add(_post(author, text));
   }
 
+  Future<void> editAnswer({
+    required String questionId,
+    required String answerId,
+    required String text,
+  }) {
+    return _answers(questionId).doc(answerId).update(_edit(text));
+  }
+
+  Future<void> deleteAnswer({
+    required String questionId,
+    required String answerId,
+  }) {
+    return _answers(questionId).doc(answerId).update({'deleted': true});
+  }
+
   Map<String, dynamic> _post(AppUser author, String text) {
     return {
       'text': text,
@@ -57,5 +83,9 @@ class DiscussionRemoteDataSource {
       'authorRole': author.role,
       'createdAt': FieldValue.serverTimestamp(),
     };
+  }
+
+  Map<String, dynamic> _edit(String text) {
+    return {'text': text, 'editedAt': FieldValue.serverTimestamp()};
   }
 }
