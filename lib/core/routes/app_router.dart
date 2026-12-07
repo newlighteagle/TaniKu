@@ -6,6 +6,9 @@ import '../../features/home/presentation/pages/home_page.dart';
 import '../../features/onboarding/presentation/pages/onboarding_page.dart';
 import '../../features/profile/presentation/pages/profile_page.dart';
 import '../../features/splash/presentation/pages/splash_page.dart';
+import '../../features/tips/domain/entities/tip.dart';
+import '../../features/tips/presentation/pages/tip_detail_page.dart';
+import '../../features/tips/presentation/pages/tips_page.dart';
 import '../../features/weather/presentation/pages/weather_page.dart';
 import '../widgets/main_shell.dart';
 import '../widgets/placeholder_page.dart';
@@ -37,6 +40,17 @@ final GoRouter appRouter = GoRouter(
                 GoRoute(
                   path: 'weather',
                   builder: (context, state) => const WeatherPage(),
+                ),
+                GoRoute(
+                  path: 'tips',
+                  builder: (context, state) => const TipsPage(),
+                  routes: [
+                    GoRoute(
+                      path: 'detail',
+                      builder: (context, state) =>
+                          TipDetailPage(tip: state.extra as Tip?),
+                    ),
+                  ],
                 ),
               ],
             ),

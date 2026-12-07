@@ -11,6 +11,11 @@ import 'features/auth/domain/usecases/login_user.dart';
 import 'features/auth/domain/usecases/logout_user.dart';
 import 'features/auth/domain/usecases/register_user.dart';
 import 'features/auth/presentation/bloc/auth_bloc.dart';
+import 'features/tips/data/datasources/tip_remote_data_source.dart';
+import 'features/tips/data/repositories/tip_repository_impl.dart';
+import 'features/tips/domain/repositories/tip_repository.dart';
+import 'features/tips/domain/usecases/get_tips.dart';
+import 'features/tips/presentation/bloc/tips_bloc.dart';
 import 'features/weather/data/datasources/weather_remote_data_source.dart';
 import 'features/weather/data/repositories/weather_repository_impl.dart';
 import 'features/weather/domain/repositories/weather_repository.dart';
@@ -49,4 +54,10 @@ void initDepedencies() {
   );
   sl.registerLazySingleton(() => GetForecast(sl()));
   sl.registerFactory(() => WeatherBloc(sl()));
+
+  // Tips
+  sl.registerLazySingleton(() => TipRemoteDataSource(sl()));
+  sl.registerLazySingleton<TipRepository>(() => TipRepositoryImpl(sl()));
+  sl.registerLazySingleton(() => GetTips(sl()));
+  sl.registerFactory(() => TipsBloc(sl()));
 }

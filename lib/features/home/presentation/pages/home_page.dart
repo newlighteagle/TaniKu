@@ -50,9 +50,7 @@ class HomePage extends StatelessWidget {
               _MenuCard(
                 icon: Icons.menu_book,
                 label: 'Tips Budidaya',
-                onTap: () => ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(content: Text('Tips budidaya segera hadir.')),
-                ),
+                onTap: () => context.push('/home/tips'),
               ),
               _MenuCard(
                 icon: Icons.person,
