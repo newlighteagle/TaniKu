@@ -16,6 +16,10 @@ import 'features/discussion/data/repositories/discussion_repository_impl.dart';
 import 'features/discussion/domain/repositories/discussion_repository.dart';
 import 'features/discussion/domain/usecases/add_answer.dart';
 import 'features/discussion/domain/usecases/ask_question.dart';
+import 'features/discussion/domain/usecases/delete_answer.dart';
+import 'features/discussion/domain/usecases/delete_question.dart';
+import 'features/discussion/domain/usecases/edit_answer.dart';
+import 'features/discussion/domain/usecases/edit_question.dart';
 import 'features/discussion/domain/usecases/watch_answers.dart';
 import 'features/discussion/domain/usecases/watch_questions.dart';
 import 'features/discussion/presentation/bloc/answers_bloc.dart';
@@ -79,8 +83,24 @@ void initDepedencies() {
   sl.registerLazySingleton(() => AskQuestion(sl()));
   sl.registerLazySingleton(() => WatchAnswers(sl()));
   sl.registerLazySingleton(() => AddAnswer(sl()));
+  sl.registerLazySingleton(() => EditQuestion(sl()));
+  sl.registerLazySingleton(() => DeleteQuestion(sl()));
+  sl.registerLazySingleton(() => EditAnswer(sl()));
+  sl.registerLazySingleton(() => DeleteAnswer(sl()));
   sl.registerFactory(
-    () => QuestionsBloc(watchQuestions: sl(), askQuestion: sl()),
+    () => QuestionsBloc(
+      watchQuestions: sl(),
+      askQuestion: sl(),
+      editQuestion: sl(),
+      deleteQuestion: sl(),
+    ),
   );
-  sl.registerFactory(() => AnswersBloc(watchAnswers: sl(), addAnswer: sl()));
+  sl.registerFactory(
+    () => AnswersBloc(
+      watchAnswers: sl(),
+      addAnswer: sl(),
+      editAnswer: sl(),
+      deleteAnswer: sl(),
+    ),
+  );
 }

@@ -2,13 +2,19 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../domain/entities/answer.dart';
 import '../../domain/usecases/add_answer.dart';
+import '../../domain/usecases/delete_answer.dart';
+import '../../domain/usecases/edit_answer.dart';
 import '../../domain/usecases/watch_answers.dart';
 import 'answers_event.dart';
 import 'answers_state.dart';
 
 class AnswersBloc extends Bloc<AnswersEvent, AnswersState> {
-  AnswersBloc({required this.watchAnswers, required this.addAnswer})
-    : super(AnswersLoading()) {
+  AnswersBloc({
+    required this.watchAnswers,
+    required this.addAnswer,
+    required this.editAnswer,
+    required this.deleteAnswer,
+  }) : super(AnswersLoading()) {
     on<AnswersSubscribed>((event, emit) {
       return emit.forEach<List<Answer>>(
         watchAnswers(event.questionId),
@@ -17,23 +23,56 @@ class AnswersBloc extends Bloc<AnswersEvent, AnswersState> {
       );
     });
 
-    on<AnswerAdded>((event, emit) async {
-      try {
-        await addAnswer(
+    on<AnswerAdded>((event, emit) {
+      return _send(
+        emit,
+        () => addAnswer(
           questionId: event.questionId,
           author: event.author,
           text: event.text,
-        );
-      } catch (e) {
-        final current = state;
-        final answers = current is AnswersLoaded ? current.answers : <Answer>[];
-        emit(AnswerSendFailed(answers, _message(e)));
-      }
+        ),
+      );
+    });
+
+    on<AnswerEdited>((event, emit) {
+      return _send(
+        emit,
+        () => editAnswer(
+          questionId: event.questionId,
+          answerId: event.answerId,
+          text: event.text,
+        ),
+      );
+    });
+
+    on<AnswerDeleted>((event, emit) {
+      return _send(
+        emit,
+        () => deleteAnswer(
+          questionId: event.questionId,
+          answerId: event.answerId,
+        ),
+      );
     });
   }
 
   final WatchAnswers watchAnswers;
   final AddAnswer addAnswer;
+  final EditAnswer editAnswer;
+  final DeleteAnswer deleteAnswer;
+
+  Future<void> _send(
+    Emitter<AnswersState> emit,
+    Future<void> Function() action,
+  ) async {
+    try {
+      await action();
+    } catch (e) {
+      final current = state;
+      final answers = current is AnswersLoaded ? current.answers : <Answer>[];
+      emit(AnswerSendFailed(answers, _message(e)));
+    }
+  }
 
   String _message(Object error) =>
       error.toString().replaceFirst('Exception: ', '');

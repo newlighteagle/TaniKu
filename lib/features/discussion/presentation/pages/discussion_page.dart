@@ -6,9 +6,13 @@ import '../../../../core/utils/date_format.dart';
 import '../../../../injection.dart';
 import '../../../auth/presentation/bloc/auth_bloc.dart';
 import '../../../auth/presentation/bloc/auth_state.dart';
+import '../../domain/entities/question.dart';
 import '../bloc/questions_bloc.dart';
 import '../bloc/questions_event.dart';
 import '../bloc/questions_state.dart';
+import '../widgets/post_menu_button.dart';
+import '../widgets/post_style.dart';
+import '../widgets/post_text_dialog.dart';
 
 class DiscussionPage extends StatelessWidget {
   const DiscussionPage({super.key});
@@ -53,26 +57,8 @@ class DiscussionPage extends StatelessWidget {
                 return ListView.builder(
                   padding: const EdgeInsets.fromLTRB(16, 16, 16, 88),
                   itemCount: state.questions.length,
-                  itemBuilder: (context, index) {
-                    final question = state.questions[index];
-                    return Card(
-                      child: ListTile(
-                        leading: const Icon(Icons.help_outline),
-                        title: Text(
-                          question.text,
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                        subtitle: Text(
-                          '${question.authorName} · '
-                          '${formatDateTime(question.createdAt)}',
-                        ),
-                        trailing: const Icon(Icons.chevron_right),
-                        onTap: () =>
-                            context.push('/discussion/detail', extra: question),
-                      ),
-                    );
-                  },
+                  itemBuilder: (context, index) =>
+                      _QuestionCard(state.questions[index]),
                 );
             }
           },
@@ -92,9 +78,10 @@ class DiscussionPage extends StatelessWidget {
     final authState = context.read<AuthBloc>().state;
     if (authState is! Authenticated) return;
 
-    final text = await showDialog<String>(
-      context: context,
-      builder: (_) => const _AskDialog(),
+    final text = await showPostTextDialog(
+      context,
+      title: 'Tanya agronomis',
+      hintText: 'Contoh: Daun cabai saya keriting, kenapa ya?',
     );
     if (text == null || !context.mounted) return;
 
@@ -104,48 +91,55 @@ class DiscussionPage extends StatelessWidget {
   }
 }
 
-class _AskDialog extends StatefulWidget {
-  const _AskDialog();
+class _QuestionCard extends StatelessWidget {
+  const _QuestionCard(this.question);
 
-  @override
-  State<_AskDialog> createState() => _AskDialogState();
-}
-
-class _AskDialogState extends State<_AskDialog> {
-  final _controller = TextEditingController();
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
-
-  void _submit() {
-    final text = _controller.text.trim();
-    if (text.isEmpty) return;
-    Navigator.of(context).pop(text);
-  }
+  final Question question;
 
   @override
   Widget build(BuildContext context) {
-    return AlertDialog(
-      title: const Text('Tanya agronomis'),
-      content: TextField(
-        controller: _controller,
-        autofocus: true,
-        maxLines: 4,
-        minLines: 2,
-        decoration: const InputDecoration(
-          hintText: 'Contoh: Daun cabai saya keriting, kenapa ya?',
+    final authState = context.watch<AuthBloc>().state;
+    final isMine =
+        authState is Authenticated && authState.user.uid == question.authorId;
+
+    return Card(
+      child: ListTile(
+        leading: const Icon(Icons.help_outline),
+        title: Text(
+          question.text,
+          maxLines: 2,
+          overflow: TextOverflow.ellipsis,
+          style: postTextStyle(context, isDeleted: question.isDeleted),
         ),
+        subtitle: Text(
+          '${question.authorName} · '
+          '${formatDateTime(question.createdAt)}'
+          '${postStatusLabel(isEdited: question.isEdited, isDeleted: question.isDeleted)}',
+        ),
+        trailing: isMine && !question.isDeleted
+            ? PostMenuButton(
+                onEdit: () => _edit(context),
+                onDelete: () => context.read<QuestionsBloc>().add(
+                  QuestionDeleted(question.id),
+                ),
+              )
+            : const Icon(Icons.chevron_right),
+        onTap: () => context.push('/discussion/detail', extra: question),
       ),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.of(context).pop(),
-          child: const Text('Batal'),
-        ),
-        FilledButton(onPressed: _submit, child: const Text('Kirim')),
-      ],
+    );
+  }
+
+  Future<void> _edit(BuildContext context) async {
+    final text = await showPostTextDialog(
+      context,
+      title: 'Edit pertanyaan',
+      initialText: question.text,
+      submitLabel: 'Simpan',
+    );
+    if (text == null || text == question.text || !context.mounted) return;
+
+    context.read<QuestionsBloc>().add(
+      QuestionEdited(questionId: question.id, text: text),
     );
   }
 }

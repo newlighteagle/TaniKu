@@ -10,6 +10,9 @@ import '../../domain/entities/question.dart';
 import '../bloc/answers_bloc.dart';
 import '../bloc/answers_event.dart';
 import '../bloc/answers_state.dart';
+import '../widgets/post_menu_button.dart';
+import '../widgets/post_style.dart';
+import '../widgets/post_text_dialog.dart';
 
 class QuestionDetailPage extends StatelessWidget {
   const QuestionDetailPage({super.key, required this.question});
@@ -46,31 +49,47 @@ class QuestionDetailPage extends StatelessWidget {
                     children: [
                       Text(
                         question.text,
-                        style: const TextStyle(
-                          fontSize: 18,
-                          fontWeight: FontWeight.bold,
-                        ),
+                        style:
+                            const TextStyle(
+                              fontSize: 18,
+                              fontWeight: FontWeight.bold,
+                            ).merge(
+                              postTextStyle(
+                                context,
+                                isDeleted: question.isDeleted,
+                              ),
+                            ),
                       ),
                       const SizedBox(height: 4),
                       Text(
                         '${question.authorName} · '
-                        '${formatDateTime(question.createdAt)}',
+                        '${formatDateTime(question.createdAt)}'
+                        '${postStatusLabel(isEdited: question.isEdited, isDeleted: question.isDeleted)}',
                       ),
                       const Divider(height: 32),
-                      ..._buildAnswers(state),
+                      ..._buildAnswers(question.id, state),
                     ],
                   );
                 },
               ),
             ),
-            _AnswerInput(questionId: question.id),
+            if (question.isDeleted)
+              const SafeArea(
+                top: false,
+                child: Padding(
+                  padding: EdgeInsets.all(16),
+                  child: Text('Pertanyaan ini sudah dihapus.'),
+                ),
+              )
+            else
+              _AnswerInput(questionId: question.id),
           ],
         ),
       ),
     );
   }
 
-  List<Widget> _buildAnswers(AnswersState state) {
+  List<Widget> _buildAnswers(String questionId, AnswersState state) {
     switch (state) {
       case AnswersLoading():
         return const [Center(child: CircularProgressIndicator())];
@@ -80,32 +99,66 @@ class QuestionDetailPage extends StatelessWidget {
         if (state.answers.isEmpty) {
           return const [Text('Belum ada jawaban.')];
         }
-        return [for (final answer in state.answers) _AnswerTile(answer)];
+        return [
+          for (final answer in state.answers)
+            _AnswerTile(questionId: questionId, answer: answer),
+        ];
     }
   }
 }
 
 class _AnswerTile extends StatelessWidget {
-  const _AnswerTile(this.answer);
+  const _AnswerTile({required this.questionId, required this.answer});
 
+  final String questionId;
   final Answer answer;
 
   @override
   Widget build(BuildContext context) {
     final color = Theme.of(context).colorScheme.primary;
+    final authState = context.watch<AuthBloc>().state;
+    final isMine =
+        authState is Authenticated && authState.user.uid == answer.authorId;
+
     return Card(
       child: ListTile(
         leading: Icon(
           answer.isFromAgronomist ? Icons.verified : Icons.person,
           color: answer.isFromAgronomist ? color : null,
         ),
-        title: Text(answer.text),
+        title: Text(
+          answer.text,
+          style: postTextStyle(context, isDeleted: answer.isDeleted),
+        ),
         subtitle: Text(
           '${answer.authorName}'
           '${answer.isFromAgronomist ? ' · Agronomis' : ''} · '
-          '${formatDateTime(answer.createdAt)}',
+          '${formatDateTime(answer.createdAt)}'
+          '${postStatusLabel(isEdited: answer.isEdited, isDeleted: answer.isDeleted)}',
         ),
+        trailing: isMine && !answer.isDeleted
+            ? PostMenuButton(
+                onEdit: () => _edit(context),
+                onDelete: () => context.read<AnswersBloc>().add(
+                  AnswerDeleted(questionId: questionId, answerId: answer.id),
+                ),
+              )
+            : null,
       ),
+    );
+  }
+
+  Future<void> _edit(BuildContext context) async {
+    final text = await showPostTextDialog(
+      context,
+      title: 'Edit jawaban',
+      initialText: answer.text,
+      submitLabel: 'Simpan',
+    );
+    if (text == null || text == answer.text || !context.mounted) return;
+
+    context.read<AnswersBloc>().add(
+      AnswerEdited(questionId: questionId, answerId: answer.id, text: text),
     );
   }
 }
