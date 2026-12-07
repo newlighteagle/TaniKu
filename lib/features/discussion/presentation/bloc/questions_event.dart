@@ -23,3 +23,9 @@ class QuestionDeleted extends QuestionsEvent {
 
   final String questionId;
 }
+
+class QuestionRestored extends QuestionsEvent {
+  QuestionRestored(this.questionId);
+
+  final String questionId;
+}

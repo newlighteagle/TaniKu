@@ -4,6 +4,7 @@ import '../../domain/entities/question.dart';
 import '../../domain/usecases/ask_question.dart';
 import '../../domain/usecases/delete_question.dart';
 import '../../domain/usecases/edit_question.dart';
+import '../../domain/usecases/restore_question.dart';
 import '../../domain/usecases/watch_questions.dart';
 import 'questions_event.dart';
 import 'questions_state.dart';
@@ -14,6 +15,7 @@ class QuestionsBloc extends Bloc<QuestionsEvent, QuestionsState> {
     required this.askQuestion,
     required this.editQuestion,
     required this.deleteQuestion,
+    required this.restoreQuestion,
   }) : super(QuestionsLoading()) {
     on<QuestionsSubscribed>((event, emit) {
       return emit.forEach<List<Question>>(
@@ -40,12 +42,17 @@ class QuestionsBloc extends Bloc<QuestionsEvent, QuestionsState> {
     on<QuestionDeleted>((event, emit) {
       return _send(emit, () => deleteQuestion(event.questionId));
     });
+
+    on<QuestionRestored>((event, emit) {
+      return _send(emit, () => restoreQuestion(event.questionId));
+    });
   }
 
   final WatchQuestions watchQuestions;
   final AskQuestion askQuestion;
   final EditQuestion editQuestion;
   final DeleteQuestion deleteQuestion;
+  final RestoreQuestion restoreQuestion;
 
   Future<void> _send(
     Emitter<QuestionsState> emit,

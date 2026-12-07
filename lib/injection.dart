@@ -20,6 +20,8 @@ import 'features/discussion/domain/usecases/delete_answer.dart';
 import 'features/discussion/domain/usecases/delete_question.dart';
 import 'features/discussion/domain/usecases/edit_answer.dart';
 import 'features/discussion/domain/usecases/edit_question.dart';
+import 'features/discussion/domain/usecases/restore_answer.dart';
+import 'features/discussion/domain/usecases/restore_question.dart';
 import 'features/discussion/domain/usecases/watch_answers.dart';
 import 'features/discussion/domain/usecases/watch_questions.dart';
 import 'features/discussion/presentation/bloc/answers_bloc.dart';
@@ -87,12 +89,15 @@ void initDepedencies() {
   sl.registerLazySingleton(() => DeleteQuestion(sl()));
   sl.registerLazySingleton(() => EditAnswer(sl()));
   sl.registerLazySingleton(() => DeleteAnswer(sl()));
+  sl.registerLazySingleton(() => RestoreQuestion(sl()));
+  sl.registerLazySingleton(() => RestoreAnswer(sl()));
   sl.registerFactory(
     () => QuestionsBloc(
       watchQuestions: sl(),
       askQuestion: sl(),
       editQuestion: sl(),
       deleteQuestion: sl(),
+      restoreQuestion: sl(),
     ),
   );
   sl.registerFactory(
@@ -101,6 +106,7 @@ void initDepedencies() {
       addAnswer: sl(),
       editAnswer: sl(),
       deleteAnswer: sl(),
+      restoreAnswer: sl(),
     ),
   );
 }

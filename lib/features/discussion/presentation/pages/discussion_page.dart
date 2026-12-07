@@ -101,6 +101,9 @@ class _QuestionCard extends StatelessWidget {
     final authState = context.watch<AuthBloc>().state;
     final isMine =
         authState is Authenticated && authState.user.uid == question.authorId;
+    // Disimpan di variabel: SnackBar BATALKAN bisa ditekan setelah kartu ini
+    // dibangun ulang, jadi jangan memanggil context.read di dalam callback.
+    final bloc = context.read<QuestionsBloc>();
 
     return Card(
       child: ListTile(
@@ -116,12 +119,14 @@ class _QuestionCard extends StatelessWidget {
           '${formatDateTime(question.createdAt)}'
           '${postStatusLabel(isEdited: question.isEdited, isDeleted: question.isDeleted)}',
         ),
-        trailing: isMine && !question.isDeleted
+        trailing: isMine
             ? PostMenuButton(
+                isDeleted: question.isDeleted,
                 onEdit: () => _edit(context),
-                onDelete: () => context.read<QuestionsBloc>().add(
-                  QuestionDeleted(question.id),
-                ),
+                onDelete: () => bloc.add(QuestionDeleted(question.id)),
+                onRestore: () {
+                  if (!bloc.isClosed) bloc.add(QuestionRestored(question.id));
+                },
               )
             : const Icon(Icons.chevron_right),
         onTap: () => context.push('/discussion/detail', extra: question),

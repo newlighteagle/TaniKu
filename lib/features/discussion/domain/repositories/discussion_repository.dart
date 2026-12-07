@@ -11,6 +11,8 @@ abstract class DiscussionRepository {
 
   Future<void> deleteQuestion(String questionId);
 
+  Future<void> restoreQuestion(String questionId);
+
   Stream<List<Answer>> watchAnswers(String questionId);
 
   Future<void> addAnswer({
@@ -26,6 +28,11 @@ abstract class DiscussionRepository {
   });
 
   Future<void> deleteAnswer({
+    required String questionId,
+    required String answerId,
+  });
+
+  Future<void> restoreAnswer({
     required String questionId,
     required String answerId,
   });

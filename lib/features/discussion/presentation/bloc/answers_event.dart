@@ -38,3 +38,10 @@ class AnswerDeleted extends AnswersEvent {
   final String questionId;
   final String answerId;
 }
+
+class AnswerRestored extends AnswersEvent {
+  AnswerRestored({required this.questionId, required this.answerId});
+
+  final String questionId;
+  final String answerId;
+}

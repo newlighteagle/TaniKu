@@ -119,6 +119,7 @@ class _AnswerTile extends StatelessWidget {
     final authState = context.watch<AuthBloc>().state;
     final isMine =
         authState is Authenticated && authState.user.uid == answer.authorId;
+    final bloc = context.read<AnswersBloc>();
 
     return Card(
       child: ListTile(
@@ -136,12 +137,19 @@ class _AnswerTile extends StatelessWidget {
           '${formatDateTime(answer.createdAt)}'
           '${postStatusLabel(isEdited: answer.isEdited, isDeleted: answer.isDeleted)}',
         ),
-        trailing: isMine && !answer.isDeleted
+        trailing: isMine
             ? PostMenuButton(
+                isDeleted: answer.isDeleted,
                 onEdit: () => _edit(context),
-                onDelete: () => context.read<AnswersBloc>().add(
+                onDelete: () => bloc.add(
                   AnswerDeleted(questionId: questionId, answerId: answer.id),
                 ),
+                onRestore: () {
+                  if (bloc.isClosed) return;
+                  bloc.add(
+                    AnswerRestored(questionId: questionId, answerId: answer.id),
+                  );
+                },
               )
             : null,
       ),

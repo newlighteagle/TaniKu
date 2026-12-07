@@ -41,6 +41,10 @@ class DiscussionRemoteDataSource {
     return _questions.doc(questionId).update({'deleted': true});
   }
 
+  Future<void> restoreQuestion(String questionId) {
+    return _questions.doc(questionId).update({'deleted': false});
+  }
+
   Stream<List<AnswerModel>> watchAnswers(String questionId) {
     return _answers(questionId)
         .orderBy('createdAt')
@@ -73,6 +77,13 @@ class DiscussionRemoteDataSource {
     required String answerId,
   }) {
     return _answers(questionId).doc(answerId).update({'deleted': true});
+  }
+
+  Future<void> restoreAnswer({
+    required String questionId,
+    required String answerId,
+  }) {
+    return _answers(questionId).doc(answerId).update({'deleted': false});
   }
 
   Map<String, dynamic> _post(AppUser author, String text) {

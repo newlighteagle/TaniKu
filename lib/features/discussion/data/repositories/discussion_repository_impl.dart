@@ -39,6 +39,11 @@ class DiscussionRepositoryImpl implements DiscussionRepository {
   }
 
   @override
+  Future<void> restoreQuestion(String questionId) {
+    return _guard(() => remoteDataSource.restoreQuestion(questionId));
+  }
+
+  @override
   Stream<List<Answer>> watchAnswers(String questionId) {
     return remoteDataSource.watchAnswers(questionId).handleError(_rethrow);
   }
@@ -80,6 +85,19 @@ class DiscussionRepositoryImpl implements DiscussionRepository {
   }) {
     return _guard(
       () => remoteDataSource.deleteAnswer(
+        questionId: questionId,
+        answerId: answerId,
+      ),
+    );
+  }
+
+  @override
+  Future<void> restoreAnswer({
+    required String questionId,
+    required String answerId,
+  }) {
+    return _guard(
+      () => remoteDataSource.restoreAnswer(
         questionId: questionId,
         answerId: answerId,
       ),

@@ -4,6 +4,7 @@ import '../../domain/entities/answer.dart';
 import '../../domain/usecases/add_answer.dart';
 import '../../domain/usecases/delete_answer.dart';
 import '../../domain/usecases/edit_answer.dart';
+import '../../domain/usecases/restore_answer.dart';
 import '../../domain/usecases/watch_answers.dart';
 import 'answers_event.dart';
 import 'answers_state.dart';
@@ -14,6 +15,7 @@ class AnswersBloc extends Bloc<AnswersEvent, AnswersState> {
     required this.addAnswer,
     required this.editAnswer,
     required this.deleteAnswer,
+    required this.restoreAnswer,
   }) : super(AnswersLoading()) {
     on<AnswersSubscribed>((event, emit) {
       return emit.forEach<List<Answer>>(
@@ -54,12 +56,23 @@ class AnswersBloc extends Bloc<AnswersEvent, AnswersState> {
         ),
       );
     });
+
+    on<AnswerRestored>((event, emit) {
+      return _send(
+        emit,
+        () => restoreAnswer(
+          questionId: event.questionId,
+          answerId: event.answerId,
+        ),
+      );
+    });
   }
 
   final WatchAnswers watchAnswers;
   final AddAnswer addAnswer;
   final EditAnswer editAnswer;
   final DeleteAnswer deleteAnswer;
+  final RestoreAnswer restoreAnswer;
 
   Future<void> _send(
     Emitter<AnswersState> emit,
