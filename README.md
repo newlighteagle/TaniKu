@@ -7,7 +7,7 @@ Final Project Bootcamp Flutter Mobile Apps Development – SanberCode.
 | | |
 |---|---|
 | **Unduh APK** | [TaniKu-v1.0.0.apk (Google Drive)](https://drive.google.com/drive/folders/1d6XYYw4AUhFg4DrUPiJuB-Z6R6RlI6MP) |
-| **Video demo** | LINK_YOUTUBE |
+| **Video demo** | [LINK_YOUTUBE](https://youtu.be/PbbVOjgCm7k) |
 | **Versi** | 1.0.0 (Android) |
 
 ## Deskripsi
